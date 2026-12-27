@@ -1,0 +1,28 @@
+# Unreal-generated files
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Build/Receipts/
+/StagedBuilds/
+
+# Local IDE files
+.vs/
+.idea/
+.vscode/
+*.sln
+*.slnx
+*.VC.db
+*.suo
+*.user
+*.code-workspace
+compile_commands.json
+.clangd/
+.cache/
+
+# OS and local configuration
+.DS_Store
+Thumbs.db
+Desktop.ini
+.env
+.env.*

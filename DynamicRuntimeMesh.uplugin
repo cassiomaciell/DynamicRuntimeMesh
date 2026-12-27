@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "DynamicRuntimeMesh",
+	"Description": "Editable dynamic mesh components with runtime distance fields and Lumen surface cards for UE 5.9.",
+	"Category": "Rendering",
+	"CreatedBy": "Cássio A. Maciel",
+	"CreatedByURL": "https://github.com/cassiomaciell",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": true,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DynamicRuntimeMesh",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
