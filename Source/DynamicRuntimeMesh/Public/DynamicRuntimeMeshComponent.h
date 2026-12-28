@@ -66,6 +66,16 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Dynamic Runtime Mesh|Updates")
     bool bAsyncLighting = true;
 
+    // Keep the previous field and cards during asynchronous density mesh updates.
+    // Enable only for local edits where the old lighting remains a useful approximation.
+    bool bRetainLightingDuringRebuild = false;
+
+    // World-space margin for occlusion queries only. Set before registration.
+    float OcclusionPadding = 0;
+
+    // Set before publishing geometry that can expose previously hidden surfaces.
+    bool bSkipOcclusionQueries = false;
+
     UFUNCTION(BlueprintCallable, Category="Dynamic Runtime Mesh")
     void SetDistanceFieldGenerationEnabled(bool bEnabled);
     UFUNCTION(BlueprintCallable, Category="Dynamic Runtime Mesh")

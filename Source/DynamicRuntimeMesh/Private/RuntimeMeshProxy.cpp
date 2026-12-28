@@ -11,11 +11,13 @@ class FDynamicRuntimeMeshSceneProxy final : public FBaseDynamicMeshSceneProxy
     TArray<FMeshRenderBufferSet*> Buffers;
     FMaterialRelevance Relevance;
     TSharedPtr<FRuntimeLightingResult> Payload;
+    const float OcclusionPadding;
+    const bool bSkipOcclusion;
 
 public:
     FDynamicRuntimeMeshSceneProxy(UDynamicRuntimeMeshComponent* C, TSharedPtr<FRuntimeLightingResult> Data)
         : FBaseDynamicMeshSceneProxy(C), Relevance(C->GetMaterialRelevance(GetScene().GetShaderPlatform())),
-          Payload(MoveTemp(Data))
+          Payload(MoveTemp(Data)), OcclusionPadding(C->OcclusionPadding), bSkipOcclusion(C->bSkipOcclusionQueries)
     {
         bPreferStaticDrawPath = true;
         bSupportsDistanceFieldRepresentation = Payload && Payload->Field.IsValid();
@@ -95,7 +97,9 @@ public:
         R.bVelocityRelevance = DrawsVelocity() && R.bOpaque && R.bRenderInMainPass;
         return R;
     }
-    bool CanBeOccluded() const override { return !Relevance.bDisableDepthTest; }
+    bool HasCustomOcclusionBounds() const override { return OcclusionPadding > 0; }
+    FBoxSphereBounds GetCustomOcclusionBounds() const override { return GetBounds().ExpandBy(OcclusionPadding); }
+    bool CanBeOccluded() const override { return !bSkipOcclusion && !Relevance.bDisableDepthTest; }
     uint32 GetMemoryFootprint() const override { return sizeof(*this) + GetAllocatedSize() + Buffers.GetAllocatedSize(); }
     SIZE_T GetTypeHash() const override { static uint8 Type; return reinterpret_cast<SIZE_T>(&Type); }
 };

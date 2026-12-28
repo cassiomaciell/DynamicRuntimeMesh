@@ -57,12 +57,16 @@ struct FRuntimeLightingQueue
         Pending.Insert(FRequest{C, C->Generation, FPlatformTime::Seconds(), C->BuildPriority}, Index);
     }
 
-    void Remove(UDynamicRuntimeMeshComponent* C)
+    void Remove(UDynamicRuntimeMeshComponent* C, bool bPreserveLighting = false)
     {
         ++C->Generation;
         if (C->Cancel) C->Cancel->store(true);
         C->Cancel.Reset();
-        C->Lighting.Reset();
+        if (!bPreserveLighting || !C->bRetainLightingDuringRebuild || !C->bAsyncLighting ||
+            !C->bDensityInput || !C->bGenerateField || !C->bGenerateCards)
+        {
+            C->Lighting.Reset();
+        }
         Pending.RemoveAll([C](const FRequest& R){ return !R.Owner.IsValid() || R.Owner.Get()==C; });
     }
 
@@ -159,7 +163,7 @@ FPrimitiveSceneProxy* UDynamicRuntimeMeshComponent::CreateSceneProxy()
     const uint64 Key = GeometryKey(*this);
     if (!Cancel || Key != LightingKey)
     {
-        Queue.Remove(this);
+        Queue.Remove(this, true);
         LightingKey = Key;
         Cancel = MakeShared<std::atomic<bool>>(false);
         if (bGenerateField || bGenerateCards)
@@ -191,7 +195,7 @@ void UDynamicRuntimeMeshComponent::OnUnregister()
 
 void UDynamicRuntimeMeshComponent::RequestLightingRepresentationUpdate()
 {
-    Queue.Remove(this);
+    Queue.Remove(this, true);
     MarkRenderStateDirty();
 }
 
